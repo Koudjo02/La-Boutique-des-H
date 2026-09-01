@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { RandomLetterSwap } from "@/components/ui/random-letter-swap";
 
 export default function Navbar() {
@@ -30,7 +30,10 @@ export default function Navbar() {
         {/* BOUTON BURGER (Mobile uniquement) */}
         <button
           type="button"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          onClick={() => {
+            setIsMenuOpen(!isMenuOpen);
+            if (isSearchOpen) setIsSearchOpen(false);
+          }}
           className="md:hidden p-1 text-neutral-800 hover:text-[#C5A059] transition-colors shrink-0"
           aria-label="Toggle menu"
         >
@@ -45,12 +48,10 @@ export default function Navbar() {
 
         {/* LOGO RESPONSIVE */}
         <Link href="/" className="flex items-center gap-2 sm:gap-3 group py-1 shrink-0 max-w-[60%] sm:max-w-none">
-          {/* Badge Monogramme (masqué sur très petit écran si besoin, ou réduit) */}
           <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-neutral-900 flex items-center justify-center font-serif text-[#C5A059] text-base sm:text-xl font-bold border border-[#C5A059]/40 shadow-sm group-hover:scale-105 transition-transform duration-300 shrink-0">
             H
           </span>
 
-          {/* Textes du Logo */}
           <div className="flex flex-col min-w-0">
             <span className="font-serif text-base sm:text-2xl md:text-3xl font-normal tracking-tight text-neutral-900 leading-none truncate group-hover:text-neutral-700 transition-colors">
               LA BOUTIQUE DES H<span className="text-[#C5A059] font-sans">.</span>
@@ -85,39 +86,38 @@ export default function Navbar() {
           {/* Recherche & Icônes */}
           <div className="flex items-center gap-2 sm:gap-4">
             
-            {/* Recherche dynamique */}
-            <div className="relative flex items-center">
-              <div
-                className={`flex items-center border-b border-neutral-400 transition-all duration-300 ease-in-out ${
-                  isSearchOpen ? "w-24 sm:w-44 opacity-100 pr-1" : "w-0 opacity-0 overflow-hidden"
-                }`}
-              >
-                <input
-                  type="text"
-                  placeholder="Rechercher..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent text-xs py-1 px-1 text-neutral-800 focus:outline-none placeholder:text-neutral-400"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="p-1 text-neutral-800 hover:text-[#C5A059] transition-all duration-200 hover:scale-110 active:scale-95"
-                aria-label="Rechercher"
-              >
-                {isSearchOpen ? (
-                  <svg className="w-4 h-4 transition-transform duration-200 hover:rotate-90" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                ) : (
-                  <svg className="w-5 h-5 transition-transform duration-200 hover:-rotate-12" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                  </svg>
-                )}
-              </button>
+            {/* Champ de recherche Inline (Écrans SM et +) */}
+            <div className="hidden sm:flex items-center border-b border-neutral-400 transition-all duration-300 ease-in-out overflow-hidden"
+                 style={{ width: isSearchOpen ? '11rem' : '0rem', opacity: isSearchOpen ? 1 : 0 }}>
+              <input
+                type="text"
+                placeholder="Rechercher..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-transparent text-xs py-1 px-1 text-neutral-800 focus:outline-none placeholder:text-neutral-400"
+              />
             </div>
+
+            {/* Bouton Toggle Recherche */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsSearchOpen(!isSearchOpen);
+                if (isMenuOpen) setIsMenuOpen(false);
+              }}
+              className="p-1 text-neutral-800 hover:text-[#C5A059] transition-all duration-200 hover:scale-110 active:scale-95"
+              aria-label="Rechercher"
+            >
+              {isSearchOpen ? (
+                <svg className="w-5 h-5 transition-transform duration-200 hover:rotate-90" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="w-5 h-5 transition-transform duration-200 hover:-rotate-12" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
+              )}
+            </button>
 
             {/* Profil */}
             <Link href="/profile" className="hover:text-[#C5A059] transition-all duration-200 hover:scale-110 p-1" aria-label="Profil">
@@ -131,11 +131,46 @@ export default function Navbar() {
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
               </svg>
-             
             </Link>
           </div>
         </div>
       </div>
+
+      {/* PANNEAU DE RECHERCHE MOBILE (Toggle Overlay) */}
+      <AnimatePresence>
+        {isSearchOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2 }}
+            className="sm:hidden bg-white border-t border-neutral-100 px-4 py-3 shadow-md"
+          >
+            <div className="flex items-center gap-2 bg-neutral-50 rounded-lg px-3 py-2 border border-neutral-200 focus-within:border-[#C5A059] transition-colors">
+              <svg className="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+              </svg>
+              <input
+                type="text"
+                autoFocus
+                placeholder="Rechercher une surchemise, collection..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-transparent text-xs text-neutral-900 focus:outline-none placeholder:text-neutral-400"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="text-neutral-400 hover:text-neutral-600 text-xs"
+                >
+                  Effacer
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* MENU DÉROULANT MOBILE */}
       {isMenuOpen && (
