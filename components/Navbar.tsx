@@ -186,12 +186,12 @@ export default function Navbar() {
             </Link>
           ))}
           <Link
-            href="/contact"
-            onClick={() => setIsMenuOpen(false)}
-            className="hover:text-[#C5A059] transition-colors pt-3 border-t border-neutral-100 text-sm"
-          >
-            Contact
-          </Link>
+              href="/contact"
+              onClick={() => setIsMenuOpen(false)}
+      className="hover:text-[#C5A059] transition-colors pt-3 border-t border-neutral-100 text-sm"
+>
+  Contact
+</Link>
         </nav>
       )}
     </header>
