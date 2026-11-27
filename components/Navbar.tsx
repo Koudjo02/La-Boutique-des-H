@@ -12,7 +12,7 @@ export default function Navbar() {
 
   const navLinks = [
     { path: "/hommes", label: "Hommes" },
-    { path: "/femmes", label: "Femmes" },
+    { path: "/accessoires", label: "Accessoires" },
     { path: "/collections", label: "Collections" },
     { path: "/sales", label: "Sales" },
   ];

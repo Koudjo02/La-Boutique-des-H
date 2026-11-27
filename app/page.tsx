@@ -54,7 +54,6 @@ export default function Home() {
         </FadeIn>
       </section>
 
-      {/* SECTION CARROUSEL : NOTRE COLLECTION */}
       {/* SECTION CARROUSEL */}
 <section className="py-12 px-4 max-w-5xl mx-auto w-full">
   <FadeIn direction="up" delay={0.1}>
